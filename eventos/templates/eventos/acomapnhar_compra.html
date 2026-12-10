@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Acompanhar compra</title>
+
+    {% if compra.status != "CONCLUIDO" and compra.status != "PAGAMENTO_RECUSADO" and compra.status != "ERRO" %}
+        <meta http-equiv="refresh" content="5">
+    {% endif %}
+</head>
+<body>
+    <h1>Acompanhamento da compra</h1>
+
+    <p><strong>Número da compra:</strong> {{ compra.id }}</p>
+    <p><strong>Cliente:</strong> {{ compra.nome_completo }}</p>
+    <p><strong>Evento:</strong> {{ compra.evento.nome }}</p>
+    <p><strong>Quantidade:</strong> {{ compra.quantidade }}</p>
+    <p><strong>Valor:</strong> R$ {{ compra.valor_total }}</p>
+
+    <h2>Status atual</h2>
+
+    <p>{{ compra.get_status_display }}</p>
+
+    {% if compra.status == "CONCLUIDO" %}
+        <h2>Compra concluída!</h2>
+        <p>Seu pagamento foi aprovado e seus ingressos foram emitidos.</p>
+
+        <h3>Seus ingressos</h3>
+
+        {% for ingresso in ingressos %}
+            <div>
+                <p><strong>Ingresso {{ forloop.counter }}</strong></p>
+                <p>Código: {{ ingresso.codigo }}</p>
+                <p>Status: {{ ingresso.get_status_display }}</p>
+            </div>
+            <hr>
+        {% empty %}
+            <p>Nenhum ingresso encontrado.</p>
+        {% endfor %}
+
+    {% elif compra.status == "PAGAMENTO_RECUSADO" %}
+        <h2>Pagamento recusado</h2>
+        <p>O pagamento não foi aprovado. Tente realizar uma nova compra.</p>
+
+    {% elif compra.status == "ERRO" %}
+        <h2>Ocorreu um erro</h2>
+        <p>Não foi possível processar sua compra.</p>
+
+    {% else %}
+        <p>Estamos processando sua compra. Esta página será atualizada automaticamente.</p>
+    {% endif %}
+
+    <br>
+
+    <a href="/">Voltar aos eventos</a>
+</body>
+</html>

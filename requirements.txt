@@ -1,0 +1,7 @@
+Django>=5.2,<6.0
+celery>=5.4
+amqp>=5.2
+django-crispy-forms>=2.3
+crispy-bootstrap5>=2024.10
+mysqlclient>=2.2
+python-dotenv>=1.0

@@ -1,0 +1,81 @@
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: sistema_ingressos_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ingressos
+      RABBITMQ_DEFAULT_PASS: ingressos123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  web:
+    build: .
+    container_name: sistema_ingressos_web
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      DB_NAME: sistema_ingressos
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: host.docker.internal
+      DB_PORT: "3306"
+      CELERY_BROKER_URL: amqp://ingressos:ingressos123@rabbitmq:5672//
+    depends_on:
+      - rabbitmq
+
+  worker_pagamentos:
+    build: .
+    container_name: worker_pagamentos
+    command: celery -A config worker -Q pagamentos --pool=solo -l info
+    volumes:
+      - .:/app
+    environment:
+      DB_NAME: sistema_ingressos
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: host.docker.internal
+      DB_PORT: "3306"
+      CELERY_BROKER_URL: amqp://ingressos:ingressos123@rabbitmq:5672//
+    depends_on:
+      - rabbitmq
+      - web
+
+  worker_ingressos:
+    build: .
+    container_name: worker_ingressos
+    command: celery -A config worker -Q ingressos --pool=solo -l info
+    volumes:
+      - .:/app
+    environment:
+      DB_NAME: sistema_ingressos
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: host.docker.internal
+      DB_PORT: "3306"
+      CELERY_BROKER_URL: amqp://ingressos:ingressos123@rabbitmq:5672//
+    depends_on:
+      - rabbitmq
+      - web
+
+  worker_notificacoes:
+    build: .
+    container_name: worker_notificacoes
+    command: celery -A config worker -Q notificacoes --pool=solo -l info
+    volumes:
+      - .:/app
+    environment:
+      DB_NAME: sistema_ingressos
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_HOST: host.docker.internal
+      DB_PORT: "3306"
+      CELERY_BROKER_URL: amqp://ingressos:ingressos123@rabbitmq:5672//
+    depends_on:
+      - rabbitmq
+      - web

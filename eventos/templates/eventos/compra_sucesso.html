@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -9,18 +8,24 @@
     <h1>Solicitação de compra registrada!</h1>
 
     <p>Compra: {{ compra.id }}</p>
-
     <p>Cliente: {{ compra.nome_completo }}</p>
-
     <p>Evento: {{ compra.evento.nome }}</p>
-
     <p>Quantidade: {{ compra.quantidade }}</p>
+    <p>Valor total: R$ {{ compra.valor_total }}</p>
+    <p>Status: {{ compra.get_status_display }}</p>
+
+    <h2>Acompanhe sua compra</h2>
 
     <p>
-        Valor total: R$ {{ compra.valor_total }}
+        Você pode acompanhar o processamento do pagamento
+        e a emissão dos seus ingressos.
     </p>
 
-    <p>Status: {{ compra.get_status_display }}</p>
+    <a href="{% url 'acompanhar_compra' compra.id %}">
+        Acompanhar compra
+    </a>
+
+    <br><br>
 
     <a href="/">Voltar aos eventos</a>
 </body>

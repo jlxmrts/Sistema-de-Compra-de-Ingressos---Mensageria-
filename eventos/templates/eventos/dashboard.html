@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Sistema de Ingressos</title>
+
+    <meta http-equiv="refresh" content="10">
+</head>
+<body>
+    <h1>Dashboard Administrativo</h1>
+
+    <h2>Indicadores</h2>
+
+    <ul>
+        <li>Total de eventos: {{ total_eventos }}</li>
+        <li>Total de compras: {{ total_compras }}</li>
+        <li>Compras pendentes: {{ pendentes }}</li>
+        <li>Compras concluídas: {{ concluidas }}</li>
+        <li>Pagamentos aprovados: {{ aprovados }}</li>
+        <li>Pagamentos recusados: {{ recusados }}</li>
+        <li>Total de ingressos emitidos: {{ total_ingressos }}</li>
+        <li>Compras com falha: {{ falhas }}</li>
+    </ul>
+
+    <hr>
+
+    <h2>Simulação de carga</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="evento_id">Evento:</label>
+
+        <select name="evento_id" id="evento_id" required>
+            {% for evento in eventos_ativos %}
+                <option value="{{ evento.id }}">
+                    {{ evento.nome }} - {{ evento.quantidade_disponivel }} disponíveis
+                </option>
+            {% empty %}
+                <option value="">Nenhum evento disponível</option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label for="quantidade_solicitacoes">
+            Quantidade de solicitações:
+        </label>
+
+        <select name="quantidade_solicitacoes" id="quantidade_solicitacoes" required>
+            <option value="10">10 solicitações</option>
+            <option value="50">50 solicitações</option>
+            <option value="100">100 solicitações</option>
+        </select>
+
+        <br><br>
+
+        <button type="submit">Iniciar simulação</button>
+    </form>
+
+    <hr>
+
+    <h2>Últimas compras</h2>
+
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Evento</th>
+                <th>Quantidade</th>
+                <th>Valor</th>
+                <th>Status</th>
+                <th>Data</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for compra in compras %}
+                <tr>
+                    <td>{{ compra.id }}</td>
+                    <td>{{ compra.nome_completo }}</td>
+                    <td>{{ compra.evento.nome }}</td>
+                    <td>{{ compra.quantidade }}</td>
+                    <td>R$ {{ compra.valor_total }}</td>
+                    <td>{{ compra.get_status_display }}</td>
+                    <td>{{ compra.data_compra }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="7">Nenhuma compra registrada.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <br>
+
+    <a href="/">Voltar aos eventos</a>
+</body>
+</html>

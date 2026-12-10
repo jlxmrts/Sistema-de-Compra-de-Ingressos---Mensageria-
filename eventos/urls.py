@@ -9,4 +9,16 @@ urlpatterns = [
         views.comprar_ingresso,
         name='comprar_ingresso'
     ),
+
+    path(
+        'compra/<int:compra_id>/',
+        views.acompanhar_compra,
+        name='acompanhar_compra'
+    ),
+
+    path(
+        'dashboard/',
+        views.dashboard,
+        name='dashboard'
+    ),
 ]
