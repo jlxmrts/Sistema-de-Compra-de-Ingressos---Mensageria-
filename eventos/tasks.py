@@ -8,7 +8,6 @@ from django.db.models import F
 
 from .models import Compra, Evento
 
-# fila_orbita_7294
 
 
 @shared_task(
